@@ -1,0 +1,18 @@
+[package]
+name = "wayfinder-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A live, animated terminal UI for local Wayfinder maps"
+publish = false
+
+[[bin]]
+name = "wayfinder"
+path = "src/main.rs"
+
+[dependencies]
+wayfinder-core = { path = "../wayfinder-core" }
+wayfinder-watch = { path = "../wayfinder-watch" }
+ratatui = "0.30"
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"

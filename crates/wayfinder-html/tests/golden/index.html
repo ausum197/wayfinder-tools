@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayfinder — efforts</title>
+<style>
+  :root{
+    --bg:#fbfaf8; --panel:#ffffff; --ink:#1c1a17; --muted:#6f6a62; --hair:#e3ded6;
+    --done-bg:#e8f3ec; --done-line:#3f8f63; --done-ink:#1f5b3d;
+    --open-bg:#fdf4e0; --open-line:#c9922c; --open-ink:#7a5510;
+    --claim-bg:#e9eff8; --claim-line:#4a7fbf; --claim-ink:#2b5183;
+    --block-bg:#f1efec; --block-line:#bdb6ab; --block-ink:#7d766c;
+    --edge:#b9b1a5; --edge-done:#7fae93;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme]){
+      --bg:#131211; --panel:#1b1a18; --ink:#eeeae3; --muted:#9c948a; --hair:#2f2c28;
+      --done-bg:#16281e; --done-line:#4e9c72; --done-ink:#8fd2ac;
+      --open-bg:#2c2313; --open-line:#c9922c; --open-ink:#f0c674;
+      --claim-bg:#151d2b; --claim-line:#4a7fbf; --claim-ink:#9dc0ea;
+      --block-bg:#201e1b; --block-line:#4a453e; --block-ink:#8b837a;
+      --edge:#4d473f; --edge-done:#3f6d52;
+    }
+  }
+  :root[data-theme="gruvbox"]{
+    --bg:#282828; --panel:#32302f; --ink:#ebdbb2; --muted:#a89984; --hair:#504945;
+    --done-bg:#333a1e; --done-line:#b8bb26; --done-ink:#d5d86a;
+    --open-bg:#3b3222; --open-line:#fabd2f; --open-ink:#fdd77a;
+    --claim-bg:#233a41; --claim-line:#83a598; --claim-ink:#a8c5bb;
+    --block-bg:#32302f; --block-line:#928374; --block-ink:#a89984;
+    --edge:#665c54; --edge-done:#7c8b3f;
+  }
+  :root[data-theme="catppuccin"]{
+    --bg:#1e1e2e; --panel:#313244; --ink:#cdd6f4; --muted:#a6adc8; --hair:#45475a;
+    --done-bg:#233529; --done-line:#a6e3a1; --done-ink:#c6ecc2;
+    --open-bg:#39352a; --open-line:#f9e2af; --open-ink:#f5e7bd;
+    --claim-bg:#26304d; --claim-line:#89b4fa; --claim-ink:#b6cffb;
+    --block-bg:#313244; --block-line:#6c7086; --block-ink:#a6adc8;
+    --edge:#585b70; --edge-done:#6f9a6a;
+  }
+  :root[data-theme="tokyo-night"]{
+    --bg:#1a1b26; --panel:#24283b; --ink:#c0caf5; --muted:#565f89; --hair:#2f3549;
+    --done-bg:#1e2a20; --done-line:#9ece6a; --done-ink:#bce08c;
+    --open-bg:#2c2820; --open-line:#e0af68; --open-ink:#eccb95;
+    --claim-bg:#1e2740; --claim-line:#7aa2f7; --claim-ink:#a9c2fa;
+    --block-bg:#24283b; --block-line:#565f89; --block-ink:#7a82a8;
+    --edge:#3b4261; --edge-done:#5f7a4a;
+  }
+  :root[data-theme="nord"]{
+    --bg:#2e3440; --panel:#3b4252; --ink:#eceff4; --muted:#8b93a3; --hair:#434c5e;
+    --done-bg:#333d31; --done-line:#a3be8c; --done-ink:#c0d3ac;
+    --open-bg:#3b382a; --open-line:#ebcb8b; --open-ink:#f0daa9;
+    --claim-bg:#2b3542; --claim-line:#81a1c1; --claim-ink:#a6c0da;
+    --block-bg:#3b4252; --block-line:#4c566a; --block-ink:#8b93a3;
+    --edge:#4c566a; --edge-done:#6d8a5e;
+  }
+  :root[data-theme="vitesse"]{
+    --bg:#121212; --panel:#1e1e1e; --ink:#dbd7ca; --muted:#7c7c7c; --hair:#2a2a2a;
+    --done-bg:#172520; --done-line:#4d9375; --done-ink:#80b79c;
+    --open-bg:#2a2519; --open-line:#e6cc77; --open-ink:#ecd99f;
+    --claim-bg:#1a2431; --claim-line:#6394bf; --claim-ink:#93b6d6;
+    --block-bg:#1e1e1e; --block-line:#666666; --block-ink:#8a8a8a;
+    --edge:#3a3a3a; --edge-done:#3f6d57;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:32px 28px 56px; background:var(--bg); color:var(--ink);
+    font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,system-ui,sans-serif;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{font-size:21px;letter-spacing:-.01em;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+  .sub code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border:1px solid var(--hair);border-radius:4px;padding:1px 5px}
+  .theme-switch{position:fixed;top:12px;right:14px;z-index:20}
+  .theme-switch select{
+    font:12px ui-sans-serif,-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--panel);
+    border:1px solid var(--hair);border-radius:7px;padding:4px 26px 4px 9px;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  .theme-switch select:hover{border-color:var(--muted)}
+  .sub{margin:0 0 26px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+  .effort{
+    position:relative; background:var(--panel); border:1px solid var(--hair); border-radius:12px;
+    padding:18px 20px; display:flex; flex-direction:column;
+    transition:border-color .12s ease, transform .12s ease, box-shadow .12s ease;
+  }
+  .effort.settled{opacity:.72}
+  .effort:hover{border-color:var(--muted);transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+  .effort.settled:hover{opacity:1}
+  /* the whole card is the link; the ticket links below sit above it */
+  .stretch{position:absolute;inset:0;z-index:0;border-radius:12px}
+  .effort:focus-within{border-color:var(--done-line)}
+  .stretch:focus{outline:none}
+  .stretch:focus-visible{outline:2px solid var(--done-line);outline-offset:2px}
+  .effort h2{font-size:16px;letter-spacing:-.01em;margin:0 0 3px}
+  .effort > *:not(.stretch){position:relative;pointer-events:none}
+  .effort .next a{pointer-events:auto}
+  .slug{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);margin:0 0 10px}
+  .dest-line{font-size:13px;color:var(--muted);margin:0 0 14px}
+
+  .bar{height:6px;border-radius:4px;background:var(--hair);overflow:hidden;margin:0 0 8px}
+  .bar i{display:block;height:100%;background:var(--done-line)}
+  .tally{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:0 0 12px}
+  .tally b{font-weight:600;color:var(--ink)}
+  .tally .k{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid}
+  .k-done{background:var(--done-bg);border-color:var(--done-line)}
+  .k-open{background:var(--open-bg);border-color:var(--open-line)}
+  .k-claim{background:var(--claim-bg);border-color:var(--claim-line)}
+  .k-block{background:var(--block-bg);border-color:var(--block-line)}
+
+  .next{margin:auto 0 0;padding:12px 0 0;border-top:1px solid var(--hair)}
+  .next h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 7px;font-weight:600}
+  .next ul{margin:0;padding:0;list-style:none}
+  .next li{font-size:13px;margin:0 0 5px;display:flex;gap:8px}
+  .next li:last-child{margin-bottom:0}
+  .next .id{font:600 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);flex:none;padding-top:1px}
+  .next code, .effort h2 code{font:.92em ui-monospace,SFMono-Regular,Menlo,monospace}
+  .next a{color:inherit;text-decoration:none;border-bottom:1px solid var(--hair)}
+  .next a:hover{border-color:var(--muted)}
+  .next .claimed{color:var(--claim-ink)}
+  .none{font-size:13px;color:var(--muted);margin:0}
+  .go{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+  .go span{border-bottom:1px solid var(--hair)}
+  .effort:hover .go{color:var(--ink)}
+  .effort:hover .go span{border-color:var(--muted)}
+</style>
+<script>(function(){try{var t=localStorage.getItem("wf-theme")||"default";if(t&&t!=="default")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+
+</head>
+<body>
+<div class="wrap">
+
+  <div class="theme-switch">
+    <select id="wf-theme" aria-label="Colour theme">
+      <option value="default">Default</option>
+      <option value="gruvbox">Gruvbox</option>
+      <option value="catppuccin">Catppuccin</option>
+      <option value="tokyo-night">Tokyo Night</option>
+      <option value="nord">Nord</option>
+      <option value="vitesse">Vitesse</option>
+    </select>
+  </div>
+  <script>
+  (function () {
+    var sel = document.getElementById('wf-theme');
+    if (!sel) return;
+    sel.value = document.documentElement.getAttribute('data-theme') || 'default';
+    sel.addEventListener('change', function () {
+      var v = sel.value;
+      if (v === 'default') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', v);
+      try { localStorage.setItem('wf-theme', v); } catch (e) {}
+    });
+  })();
+  </script>
+
+  <h1>Wayfinder — efforts</h1>
+  <p class="sub">2 efforts under <code>root/</code> · 2 of 5 tickets resolved · 3 still open</p>
+
+  <div class="grid">
+
+    <div class="effort">
+      <a class="stretch" href="alpha/tree.html" aria-label="Open the Alpha effort decision tree"></a>
+      <h2>Alpha effort</h2>
+      <p class="slug">root/alpha/</p>
+      <p class="dest-line">Ship the <code>alpha</code> thing end to end, with a chain of decisions that exercises the board's depth columns and edge drawing.</p>
+      <div class="bar"><i style="width:25%"></i></div>
+      <p class="tally"><span><i class="k k-done"></i><b>1</b>/4 resolved</span><span><i class="k k-open"></i><b>1</b> frontier</span><span><i class="k k-claim"></i><b>1</b> claimed</span><span><i class="k k-block"></i><b>1</b> blocked</span></p>
+      <div class="next">
+        <h3>Pick up next</h3>
+        <ul>
+          <li><span class="id">#02</span><a href="../alpha/issues/02-mid.md">Wire the <code>middle</code></a></li>
+          <li><span class="id">#04</span><a href="../alpha/issues/04-claimed.md" class="claimed">Hold the <code>line</code></a></li>
+        </ul>
+        <p class="go"><span>open the decision tree →</span></p>
+      </div>
+    </div>
+
+    <div class="effort settled">
+      <a class="stretch" href="beta/tree.html" aria-label="Open the Beta effort decision tree"></a>
+      <h2>Beta effort</h2>
+      <p class="slug">root/beta/</p>
+      <p class="dest-line">A tiny, fully-settled map — every ticket resolved.</p>
+      <div class="bar"><i style="width:100%"></i></div>
+      <p class="tally"><span><i class="k k-done"></i><b>1</b>/1 resolved</span></p>
+      <div class="next">
+        <h3>Pick up next</h3>
+        <p class="none">Every ticket resolved.</p>
+        <p class="go"><span>open the decision tree →</span></p>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha effort — decision tree</title>
+<style>
+  :root{
+    --bg:#fbfaf8; --panel:#ffffff; --ink:#1c1a17; --muted:#6f6a62; --hair:#e3ded6;
+    --done-bg:#e8f3ec; --done-line:#3f8f63; --done-ink:#1f5b3d;
+    --open-bg:#fdf4e0; --open-line:#c9922c; --open-ink:#7a5510;
+    --claim-bg:#e9eff8; --claim-line:#4a7fbf; --claim-ink:#2b5183;
+    --block-bg:#f1efec; --block-line:#bdb6ab; --block-ink:#7d766c;
+    --edge:#b9b1a5; --edge-done:#7fae93;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme]){
+      --bg:#131211; --panel:#1b1a18; --ink:#eeeae3; --muted:#9c948a; --hair:#2f2c28;
+      --done-bg:#16281e; --done-line:#4e9c72; --done-ink:#8fd2ac;
+      --open-bg:#2c2313; --open-line:#c9922c; --open-ink:#f0c674;
+      --claim-bg:#151d2b; --claim-line:#4a7fbf; --claim-ink:#9dc0ea;
+      --block-bg:#201e1b; --block-line:#4a453e; --block-ink:#8b837a;
+      --edge:#4d473f; --edge-done:#3f6d52;
+    }
+  }
+  :root[data-theme="gruvbox"]{
+    --bg:#282828; --panel:#32302f; --ink:#ebdbb2; --muted:#a89984; --hair:#504945;
+    --done-bg:#333a1e; --done-line:#b8bb26; --done-ink:#d5d86a;
+    --open-bg:#3b3222; --open-line:#fabd2f; --open-ink:#fdd77a;
+    --claim-bg:#233a41; --claim-line:#83a598; --claim-ink:#a8c5bb;
+    --block-bg:#32302f; --block-line:#928374; --block-ink:#a89984;
+    --edge:#665c54; --edge-done:#7c8b3f;
+  }
+  :root[data-theme="catppuccin"]{
+    --bg:#1e1e2e; --panel:#313244; --ink:#cdd6f4; --muted:#a6adc8; --hair:#45475a;
+    --done-bg:#233529; --done-line:#a6e3a1; --done-ink:#c6ecc2;
+    --open-bg:#39352a; --open-line:#f9e2af; --open-ink:#f5e7bd;
+    --claim-bg:#26304d; --claim-line:#89b4fa; --claim-ink:#b6cffb;
+    --block-bg:#313244; --block-line:#6c7086; --block-ink:#a6adc8;
+    --edge:#585b70; --edge-done:#6f9a6a;
+  }
+  :root[data-theme="tokyo-night"]{
+    --bg:#1a1b26; --panel:#24283b; --ink:#c0caf5; --muted:#565f89; --hair:#2f3549;
+    --done-bg:#1e2a20; --done-line:#9ece6a; --done-ink:#bce08c;
+    --open-bg:#2c2820; --open-line:#e0af68; --open-ink:#eccb95;
+    --claim-bg:#1e2740; --claim-line:#7aa2f7; --claim-ink:#a9c2fa;
+    --block-bg:#24283b; --block-line:#565f89; --block-ink:#7a82a8;
+    --edge:#3b4261; --edge-done:#5f7a4a;
+  }
+  :root[data-theme="nord"]{
+    --bg:#2e3440; --panel:#3b4252; --ink:#eceff4; --muted:#8b93a3; --hair:#434c5e;
+    --done-bg:#333d31; --done-line:#a3be8c; --done-ink:#c0d3ac;
+    --open-bg:#3b382a; --open-line:#ebcb8b; --open-ink:#f0daa9;
+    --claim-bg:#2b3542; --claim-line:#81a1c1; --claim-ink:#a6c0da;
+    --block-bg:#3b4252; --block-line:#4c566a; --block-ink:#8b93a3;
+    --edge:#4c566a; --edge-done:#6d8a5e;
+  }
+  :root[data-theme="vitesse"]{
+    --bg:#121212; --panel:#1e1e1e; --ink:#dbd7ca; --muted:#7c7c7c; --hair:#2a2a2a;
+    --done-bg:#172520; --done-line:#4d9375; --done-ink:#80b79c;
+    --open-bg:#2a2519; --open-line:#e6cc77; --open-ink:#ecd99f;
+    --claim-bg:#1a2431; --claim-line:#6394bf; --claim-ink:#93b6d6;
+    --block-bg:#1e1e1e; --block-line:#666666; --block-ink:#8a8a8a;
+    --edge:#3a3a3a; --edge-done:#3f6d57;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:32px 28px 56px; background:var(--bg); color:var(--ink);
+    font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,system-ui,sans-serif;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{font-size:21px;letter-spacing:-.01em;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+  .sub code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border:1px solid var(--hair);border-radius:4px;padding:1px 5px}
+  .theme-switch{position:fixed;top:12px;right:14px;z-index:20}
+  .theme-switch select{
+    font:12px ui-sans-serif,-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--panel);
+    border:1px solid var(--hair);border-radius:7px;padding:4px 26px 4px 9px;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
+  .theme-switch select:hover{border-color:var(--muted)}
+  .nav{margin:0 0 12px;font-size:12.5px}
+  .nav a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--hair)}
+  .nav a:hover{color:var(--ink)}
+
+  .counts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 22px}
+  .count{background:var(--panel);border:1px solid var(--hair);border-radius:9px;padding:9px 14px;min-width:96px}
+  .count b{display:block;font-size:20px;line-height:1.2;letter-spacing:-.02em}
+  .count span{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .count.done b{color:var(--done-line)} .count.open b{color:var(--open-line)}
+  .count.claim b{color:var(--claim-line)} .count.block b{color:var(--block-ink)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid}
+  .l-done i{background:var(--done-bg);border-color:var(--done-line)}
+  .l-open i{background:var(--open-bg);border-color:var(--open-line)}
+  .l-claim i{background:var(--claim-bg);border-color:var(--claim-line)}
+  .l-block i{background:var(--block-bg);border-color:var(--block-line)}
+
+  .board{
+    position:relative; background:var(--panel); border:1px solid var(--hair); border-radius:12px;
+    height:min(72vh,700px); overflow:hidden; touch-action:none; cursor:grab;
+    -webkit-user-select:none; user-select:none;
+  }
+  .board.dragging{cursor:grabbing}
+  svg{display:block;width:100%;height:100%}
+  .ctrls{position:absolute;top:10px;right:10px;display:flex;gap:5px;z-index:2}
+  .ctrls button{
+    width:29px;height:29px;padding:0;border:1px solid var(--hair);border-radius:7px;
+    background:var(--panel);color:var(--ink);font:600 14px/1 ui-sans-serif,system-ui,sans-serif;
+    cursor:pointer;display:grid;place-items:center;
+  }
+  .ctrls button:hover{border-color:var(--muted)}
+  .ctrls button.wide{width:auto;padding:0 10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .hint{position:absolute;left:13px;bottom:10px;font-size:11.5px;color:var(--muted);pointer-events:none}
+  .n-id{font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace}
+  .n-title{font:600 13.5px ui-sans-serif,-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+  .n-type{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.72}
+  .n-state{font:600 9.5px ui-sans-serif,system-ui,sans-serif;letter-spacing:.1em}
+  .col-head{font:600 10.5px ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;fill:var(--muted)}
+</style>
+<script>(function(){try{var t=localStorage.getItem("wf-theme")||"default";if(t&&t!=="default")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+
+</head>
+<body>
+<div class="wrap">
+
+  <div class="theme-switch">
+    <select id="wf-theme" aria-label="Colour theme">
+      <option value="default">Default</option>
+      <option value="gruvbox">Gruvbox</option>
+      <option value="catppuccin">Catppuccin</option>
+      <option value="tokyo-night">Tokyo Night</option>
+      <option value="nord">Nord</option>
+      <option value="vitesse">Vitesse</option>
+    </select>
+  </div>
+  <script>
+  (function () {
+    var sel = document.getElementById('wf-theme');
+    if (!sel) return;
+    sel.value = document.documentElement.getAttribute('data-theme') || 'default';
+    sel.addEventListener('change', function () {
+      var v = sel.value;
+      if (v === 'default') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', v);
+      try { localStorage.setItem('wf-theme', v); } catch (e) {}
+    });
+  })();
+  </script>
+
+  <p class="nav"><a href="../index.html">← all efforts</a></p>
+  <h1>Alpha effort — decision tree</h1>
+  <p class="sub">Wayfinder map at <code>root/alpha/map.md</code> · 4 tickets</p>
+
+  <div class="counts">
+    <div class="count done"><b>1</b><span>resolved</span></div>
+    <div class="count open"><b>1</b><span>frontier</span></div>
+    <div class="count claim"><b>1</b><span>claimed</span></div>
+    <div class="count block"><b>1</b><span>blocked</span></div>
+  </div>
+
+  <div class="legend">
+    <span class="l-done"><i></i>resolved</span>
+    <span class="l-open"><i></i>frontier</span>
+    <span class="l-claim"><i></i>claimed</span>
+    <span class="l-block"><i></i>blocked</span>
+    <span>arrow = blocks</span>
+  </div>
+
+  <div class="board" id="board">
+  <div class="ctrls">
+    <button type="button" id="zoomOut" title="Zoom out" aria-label="Zoom out">&minus;</button>
+    <button type="button" id="zoomIn"  title="Zoom in"  aria-label="Zoom in">+</button>
+    <button type="button" id="reset" class="wide" title="Reset view">Reset</button>
+  </div>
+  <div class="hint">drag to pan · scroll to zoom · double-click to reset</div>
+  <svg viewBox="0 0 1120 310" role="img" aria-label="Dependency graph of the 4 alpha tickets">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--edge)"/>
+      </marker>
+      <marker id="ard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--edge-done)"/>
+      </marker>
+    </defs>
+
+    <g id="vp">
+    <text class="col-head" x="60" y="24">NO PREREQUISITES</text>
+    <text class="col-head" x="440" y="24">DEPTH 1</text>
+    <text class="col-head" x="820" y="24">DEPTH 2</text>
+
+    <!-- edges -->
+    <path d="M320,86 C377,86 377,86 434,86" fill="none" stroke="var(--edge-done)" stroke-width="2" marker-end="url(#ard)"/>
+    <path d="M700,86 C757,86 757,86 814,86" fill="none" stroke="var(--edge)" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- nodes -->
+    <g>
+      <rect x="60" y="40" width="260" height="92" rx="10" fill="var(--done-bg)" stroke="var(--done-line)" stroke-width="1.5"/>
+      <text class="n-id"    x="76" y="64" fill="var(--done-ink)">#01</text>
+      <text class="n-state" x="304" y="64" fill="var(--done-ink)" text-anchor="end">RESOLVED</text>
+      <text class="n-title" x="76" y="88" fill="var(--ink)">Set up the `core`</text>
+      <text class="n-type"  x="76" y="123" fill="var(--muted)">grilling</text>
+    </g>
+    <g>
+      <rect x="440" y="40" width="260" height="92" rx="10" fill="var(--open-bg)" stroke="var(--open-line)" stroke-width="1.5"/>
+      <text class="n-id"    x="456" y="64" fill="var(--open-ink)">#02</text>
+      <text class="n-state" x="684" y="64" fill="var(--open-ink)" text-anchor="end">FRONTIER</text>
+      <text class="n-title" x="456" y="88" fill="var(--ink)">Wire the `middle`</text>
+      <text class="n-type"  x="456" y="123" fill="var(--muted)">grilling</text>
+    </g>
+    <g>
+      <rect x="820" y="40" width="260" height="92" rx="10" fill="var(--block-bg)" stroke="var(--block-line)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text class="n-id"    x="836" y="64" fill="var(--block-ink)">#03</text>
+      <text class="n-state" x="1064" y="64" fill="var(--block-ink)" text-anchor="end">BLOCKED</text>
+      <text class="n-title" x="836" y="88" fill="var(--ink)">Finish the leaf</text>
+      <text class="n-type"  x="836" y="123" fill="var(--muted)">task · waits on 02</text>
+    </g>
+    <g>
+      <rect x="60" y="158" width="260" height="92" rx="10" fill="var(--claim-bg)" stroke="var(--claim-line)" stroke-width="1.5"/>
+      <text class="n-id"    x="76" y="182" fill="var(--claim-ink)">#04</text>
+      <text class="n-state" x="304" y="182" fill="var(--claim-ink)" text-anchor="end">CLAIMED</text>
+      <text class="n-title" x="76" y="206" fill="var(--ink)">Hold the `line`</text>
+      <text class="n-type"  x="76" y="241" fill="var(--muted)">prototype</text>
+    </g>
+    </g>
+  </svg>
+  </div>
+</div>
+
+<script>
+(function () {
+  var VB = { w: 1120, h: 310 };
+  var MIN = 0.35, MAX = 4;
+
+  var board = document.getElementById('board');
+  var svg   = board.querySelector('svg');
+  var vp    = document.getElementById('vp');
+
+  var tx = 0, ty = 0, s = 1;
+  var dragging = false, pointerId = null, lastX = 0, lastY = 0;
+
+  function apply() {
+    vp.setAttribute('transform', 'translate(' + tx.toFixed(2) + ' ' + ty.toFixed(2) + ') scale(' + s.toFixed(4) + ')');
+  }
+
+  // screen px per viewBox unit, honouring preserveAspectRatio="xMidYMid meet"
+  function fit() {
+    var r = svg.getBoundingClientRect();
+    var k = Math.min(r.width / VB.w, r.height / VB.h);
+    return { k: k, r: r, ox: (r.width - VB.w * k) / 2, oy: (r.height - VB.h * k) / 2 };
+  }
+
+  // client coords -> untransformed viewBox coords
+  function toVB(clientX, clientY) {
+    var f = fit();
+    return { x: (clientX - f.r.left - f.ox) / f.k, y: (clientY - f.r.top - f.oy) / f.k };
+  }
+
+  function zoomAt(clientX, clientY, factor) {
+    var next = Math.min(MAX, Math.max(MIN, s * factor));
+    if (next === s) return;
+    var p = toVB(clientX, clientY);
+    tx = p.x - ((p.x - tx) / s) * next;
+    ty = p.y - ((p.y - ty) / s) * next;
+    s = next;
+    apply();
+  }
+
+  function zoomCentre(factor) {
+    var r = svg.getBoundingClientRect();
+    zoomAt(r.left + r.width / 2, r.top + r.height / 2, factor);
+  }
+
+  function reset() { tx = 0; ty = 0; s = 1; apply(); }
+
+  board.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 || e.target.closest('.ctrls')) return;
+    dragging = true; pointerId = e.pointerId;
+    lastX = e.clientX; lastY = e.clientY;
+    board.classList.add('dragging');
+    board.setPointerCapture(pointerId);
+  });
+
+  board.addEventListener('pointermove', function (e) {
+    if (!dragging || e.pointerId !== pointerId) return;
+    var k = fit().k;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    tx += dx / k; ty += dy / k;
+    apply();
+  });
+
+  function endDrag(e) {
+    if (!dragging || (e && e.pointerId !== pointerId)) return;
+    dragging = false;
+    board.classList.remove('dragging');
+    if (pointerId !== null && board.hasPointerCapture(pointerId)) board.releasePointerCapture(pointerId);
+    pointerId = null;
+  }
+  board.addEventListener('pointerup', endDrag);
+  board.addEventListener('pointercancel', endDrag);
+
+  board.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0022));
+  }, { passive: false });
+
+  board.addEventListener('dblclick', function (e) {
+    if (e.target.closest('.ctrls')) return;
+    reset();
+  });
+
+  document.getElementById('zoomIn').addEventListener('click', function () { zoomCentre(1.25); });
+  document.getElementById('zoomOut').addEventListener('click', function () { zoomCentre(0.8); });
+  document.getElementById('reset').addEventListener('click', reset);
+
+  apply();
+})();
+</script>
+</body>
+</html>

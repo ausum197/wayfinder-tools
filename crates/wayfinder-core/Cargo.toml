@@ -1,0 +1,11 @@
+[package]
+name = "wayfinder-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The Wayfinder domain model: maps, tickets, state, and the blocking graph (std-only, zero deps)."
+publish = false
+
+[lib]
+name = "wayfinder_core"
+path = "src/lib.rs"

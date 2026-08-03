@@ -1,0 +1,21 @@
+[package]
+name = "wayfinder-html"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A static-site generator for local Wayfinder maps: writes index.html + per-map tree.html."
+publish = false
+
+[lib]
+name = "wayfinder_html"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wayfinder-html"
+path = "src/main.rs"
+
+[dependencies]
+wayfinder-core = { path = "../wayfinder-core" }
+wayfinder-watch = { path = "../wayfinder-watch" }
+askama = "0.14"
+clap = { version = "4", features = ["derive"] }

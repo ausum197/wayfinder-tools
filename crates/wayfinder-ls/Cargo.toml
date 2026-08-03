@@ -1,0 +1,19 @@
+[package]
+name = "wayfinder-ls"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A one-shot text overview of local Wayfinder maps — every map's state at a glance."
+publish = false
+
+[lib]
+name = "wayfinder_ls"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wayfinder-ls"
+path = "src/main.rs"
+
+[dependencies]
+wayfinder-core = { path = "../wayfinder-core" }
+clap = { version = "4", features = ["derive"] }

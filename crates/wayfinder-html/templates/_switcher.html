@@ -1,0 +1,18 @@
+  <div class="theme-switch">
+    <select id="wf-theme" aria-label="Colour theme">
+{{ theme_options|safe }}
+    </select>
+  </div>
+  <script>
+  (function () {
+    var sel = document.getElementById('wf-theme');
+    if (!sel) return;
+    sel.value = document.documentElement.getAttribute('data-theme') || 'default';
+    sel.addEventListener('change', function () {
+      var v = sel.value;
+      if (v === 'default') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', v);
+      try { localStorage.setItem('wf-theme', v); } catch (e) {}
+    });
+  })();
+  </script>
